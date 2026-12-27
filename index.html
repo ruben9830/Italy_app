@@ -1,173 +1,1674 @@
-<!-- ... existing code ... -->
-            <p class="text-[11px] text-slate-200 leading-relaxed">
-              <strong>Checked bags transfer through to Rome FCO.</strong> Follow signs to <strong>Terminal 2F</strong> and clear <strong>EU Schengen Passport Control</strong> at CDG—you skip immigration in Rome and walk straight to baggage claim!
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Italia Famiglia" />
+  <title>Italia Famiglia • Dec 31, 2026 – Jan 8, 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          },
+          colors: {
+            navy: '#0F1E3A',
+            cream: '#FAF8F5',
+            italo: '#9B1B30',
+            terracotta: '#D97706'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #FAF8F5;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .safe-pb {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe-pb {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    #leaflet-map { height: 340px; width: 100%; border-radius: 1rem; z-index: 1; }
+    .leaflet-popup-content-wrapper { border-radius: 0.75rem; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-navy text-white shadow-lg border-b border-white/10">
+    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0 text-lg">
+          🇮🇹
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight truncate">Italia Famiglia</h1>
+          <p class="text-[11px] text-slate-300 truncate">Dec 31, 2026 – Jan 8, 2027 • 6 Travelers</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="shareTripSMS()" class="bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-white text-xs font-semibold px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow">
+          <span>💬</span><span>Sync</span>
+        </button>
+        <button onclick="switchTab('weather')" id="header-weather-btn" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-2.5 py-1.5 rounded-full flex items-center gap-1 border border-white/15">
+          <span>⛅</span><span id="header-rome-temp">Rome 50°F</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-2xl mx-auto px-3.5 pt-3.5 safe-pb space-y-4">
+
+    <!-- ==================== TAB 1: ITINERARY ==================== -->
+    <section id="tab-itinerary" class="tab-panel active space-y-4">
+
+      <!-- Outbound Flights Card -->
+      <div class="bg-navy text-white rounded-2xl p-4 shadow-md border border-slate-700/60">
+        <button onclick="toggleSection('flights-body', 'flights-chevron')" class="w-full flex items-center justify-between text-left">
+          <div>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-amber-400">Outbound Flights • Dec 31 – Jan 1</p>
+            <h2 class="font-serif text-lg font-bold mt-0.5">CVG → Paris (CDG) → Rome (FCO)</h2>
+          </div>
+          <span id="flights-chevron" class="text-slate-300 text-sm transition-transform">▲</span>
+        </button>
+
+        <div id="flights-body" class="mt-3 space-y-2.5">
+          <!-- Delta DL098 -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-300 text-sm">Delta DL098</span>
+              <span class="text-[11px] text-slate-300">A330-900NEO • 8h 10m</span>
+            </div>
+            <p class="text-xs font-semibold mt-1">Thu Dec 31, 21:05 CVG → Fri Jan 1, 11:15 (+1) CDG</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Cincinnati/NKY → Paris CDG (Terminal 2E)</p>
+            <div class="flex gap-3 mt-2 text-[11px] font-semibold text-amber-300">
+              <a href="https://www.flightaware.com/live/flight/DAL98" target="_blank" rel="noopener" class="underline">FlightAware ↗</a>
+              <a href="https://www.google.com/search?q=Delta+DL098+flight+status" target="_blank" rel="noopener" class="underline">Google Status ↗</a>
+            </div>
+          </div>
+
+          <!-- Air France AF1504 -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-300 text-sm">Air France AF1504</span>
+              <span class="text-[11px] text-slate-300">Airbus A320 • 2h 05m</span>
+            </div>
+            <p class="text-xs font-semibold mt-1">Fri Jan 1, 12:55 CDG → Fri Jan 1, 15:00 (+1) FCO</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Paris CDG (Terminal 2F) → Rome Fiumicino (FCO)</p>
+            <div class="flex gap-3 mt-2 text-[11px] font-semibold text-sky-300">
+              <a href="https://www.flightaware.com/live/flight/AFR1504" target="_blank" rel="noopener" class="underline">FlightAware ↗</a>
+              <a href="https://www.google.com/search?q=Air+France+AF1504+flight+status" target="_blank" rel="noopener" class="underline">Google Status ↗</a>
+            </div>
+          </div>
+
+          <!-- CDG Transfer Note -->
+          <div class="bg-amber-500/15 border border-amber-400/30 rounded-xl p-3">
+            <p class="text-xs font-bold text-amber-300">⏱️ 1h 40m Transfer at Paris CDG (2E → 2F)</p>
+            <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+              <strong>Checked bags transfer through to Rome FCO.</strong> Follow signs to <strong>Terminal 2F</strong> and clear EU Schengen Passport Control at CDG—you skip immigration in Rome and walk straight to baggage claim!
             </p>
           </div>
         </div>
       </div>
 
-      <!-- CONFIRMED ITALO TRAIN 8922 CARD (ROME -> VENICE) -->
-      <div class="bg-[#9B1B30] text-white rounded-2xl p-4 shadow-md border border-rose-900/80 space-y-3">
+      <!-- Confirmed Italo Train 8922 Card -->
+      <div class="bg-italo text-white rounded-2xl p-4 shadow-md border border-rose-900">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+            <span class="inline-flex items-center gap-1 bg-white/15 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
               ✓ Confirmed High-Speed Rail • Leg 2
             </span>
-            <h2 class="font-serif text-base sm:text-lg font-bold text-white mt-1">Italo Train 8922: Rome ➔ Venice</h2>
+            <h2 class="font-serif text-lg font-bold mt-1">Italo Train 8922: Rome → Venice</h2>
             <p class="text-xs text-rose-100">Fri, Jan 1, 2027 • <strong>17:51 – 21:55</strong> (4h 04m)</p>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-[10px] uppercase tracking-wider text-rose-200 block">Ticket Code (PNR)</span>
-            <button onclick="copyPnrCode('LGBISW')" class="mt-0.5 inline-flex items-center gap-1.5 bg-white text-[#9B1B30] hover:bg-rose-50 active:scale-95 px-2.5 py-1 rounded-xl text-xs font-extrabold shadow transition">
-              <span>LGBISW</span>
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <p class="text-[10px] uppercase tracking-wider text-rose-200">Ticket Code</p>
+            <button onclick="copyText('LGBISW', 'Italo code LGBISW copied!')" class="mt-0.5 bg-white text-italo font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg shadow active:scale-95 transition">
+              LGBISW 📋
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-[11px] bg-black/20 rounded-xl p-2.5 border border-white/10">
+
+        <div class="grid grid-cols-3 gap-2 mt-3 bg-black/20 rounded-xl p-2.5 text-center">
           <div>
-            <span class="text-rose-200 block text-[10px]">Class / Fare</span>
-            <strong class="text-white">Smart · Economy</strong>
+            <p class="text-[10px] text-rose-200">Class / Fare</p>
+            <p class="text-xs font-bold">Smart · Economy</p>
           </div>
           <div>
-            <span class="text-rose-200 block text-[10px]">Passengers</span>
-            <strong class="text-white">6 Seats Reserved</strong>
+            <p class="text-[10px] text-rose-200">Passengers</p>
+            <p class="text-xs font-bold">6 Seats Reserved</p>
           </div>
-          <div class="text-right">
-            <span class="text-rose-200 block text-[10px]">Total Paid</span>
-            <strong class="text-amber-300">€404.40</strong>
+          <div>
+            <p class="text-[10px] text-rose-200">Total Paid</p>
+            <p class="text-xs font-bold">€404.40</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-100">
+
+        <div class="flex items-center justify-between gap-2 mt-3 text-[11px] text-rose-100">
           <span>✓ 2h 51m buffer after 15:00 FCO landing • ~10:15 PM at Venice stay</span>
-          <a href="https://italoinviaggio.italotreno.com/en/" target="_blank" class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white font-semibold px-2.5 py-1 rounded-lg transition shrink-0">
-            Live Train Status <i data-lucide="external-link" class="w-3 h-3"></i>
-          </a>
+          <a href="https://italoinviaggio.italotreno.com/en/" target="_blank" rel="noopener" class="underline font-bold text-white shrink-0">Live Status ↗</a>
         </div>
       </div>
 
-      <!-- ALL 3 CONFIRMED ACCOMMODATIONS -->
-<!-- ... existing code ... -->
-              <p class="text-[11px] text-slate-600">Hosted by Palazzo Dei Guardiani</p>
-              <p class="text-[11px] text-slate-800 mt-1 font-medium">Calle dei Guardiani, 2405 (Dorsoduro)</p>
-              <div class="mt-2 inline-flex items-start gap-1 bg-amber-100 text-amber-950 border border-amber-300 px-2 py-1 rounded-lg text-[10px] font-bold leading-snug">
-                <i data-lucide="clock" class="w-3 h-3 shrink-0 mt-0.5 text-[#C85A32]"></i>
-                <span>Late Check-in ~10:15 PM: Message host ahead</span>
+      <!-- Your 3 Confirmed Stays -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif font-bold text-base text-navy flex items-center gap-1.5">
+            <span>🏠</span> Your 3 Confirmed Stays
+          </h2>
+          <span class="text-[11px] font-semibold text-slate-500">7 Nights • Family of 6</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- Venice -->
+          <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-navy">Venice (1 Night)</span>
+                <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">Jan 1–2</span>
               </div>
+              <p class="text-xs font-bold text-slate-900 mt-1.5">Palazzo Dei Guardiani</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">Calle dei Guardiani, 2405 (Dorsoduro)</p>
+              <p class="text-[10px] font-semibold text-amber-800 bg-amber-100 rounded-md px-2 py-1 mt-1.5">
+                ⚠️ Late Check-in ~10:15 PM: Message host ahead
+              </p>
             </div>
-<!-- ... existing code ... -->
-      <!-- Official Rail Portals -->
-      <div class="grid grid-cols-3 gap-2">
-        <a href="https://www.trenitalia.com/en.html" target="_blank" class="py-2.5 px-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl shadow text-center flex items-center justify-center gap-1">
-          <i data-lucide="train" class="w-3.5 h-3.5"></i> Trenitalia
-        </a>
-        <a href="https://www.italotreno.com/en" target="_blank" class="py-2.5 px-2 bg-[#9B1B30] hover:bg-rose-900 text-white text-xs font-bold rounded-xl shadow text-center flex items-center justify-center gap-1">
-          <i data-lucide="train" class="w-3.5 h-3.5"></i> Italo Treno
-        </a>
-        <a href="https://www.thetrainline.com/" target="_blank" class="py-2.5 px-2 bg-[#2D5A3D] hover:bg-emerald-900 text-white text-xs font-bold rounded-xl shadow text-center flex items-center justify-center gap-1">
-          <i data-lucide="search" class="w-3.5 h-3.5"></i> Trainline
-        </a>
+            <div class="mt-2.5 pt-2 border-t border-amber-200/70 flex items-center justify-between text-[10px] text-slate-600">
+              <span>In: 3:00 PM • Out: 11:00 AM</span>
+              <a href="https://maps.apple.com/?q=Palazzo+Dei+Guardiani+Calle+dei+Guardiani+2405+Venice+Italy" target="_blank" rel="noopener" class="font-bold text-navy underline">Map ↗</a>
+            </div>
+          </div>
+
+          <!-- Florence -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-navy">Florence (2 Nights)</span>
+                <span class="text-[10px] font-bold bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">Jan 2–4</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 mt-1.5">Aparto Florence Manifattura</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">Via Tartini 13 (6-beds room)</p>
+              <p class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 rounded-md px-2 py-1 mt-1.5">
+                🚊 Tram T2 nearby → Santa Maria Novella
+              </p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-emerald-200/70 flex items-center justify-between text-[10px] text-slate-600">
+              <span>In: 3:00 PM • Out: 11:00 AM</span>
+              <a href="https://maps.apple.com/?q=Via+Tartini+13+Florence+Italy" target="_blank" rel="noopener" class="font-bold text-navy underline">Map ↗</a>
+            </div>
+          </div>
+
+          <!-- Rome -->
+          <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-navy">Rome (4 Nights)</span>
+                <span class="text-[10px] font-bold bg-sky-200 text-sky-900 px-2 py-0.5 rounded-full">Jan 4–8</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 mt-1.5">Home in Rome (Hosted by Fabrizio)</p>
+              <p class="text-[11px] text-slate-700 font-medium mt-0.5">Via Tasso, 40 (Esquilino / Manzoni)</p>
+              <p class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 rounded-md px-2 py-1 mt-1.5">
+                ✓ Manzoni Metro A • 2 stops from Termini • 15-min walk to Colosseum
+              </p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-sky-200/70 flex items-center justify-between text-[10px] text-slate-600">
+              <span>In: 2:00 PM • Out: 11:00 AM</span>
+              <a href="https://maps.apple.com/?q=Via+Tasso+40+Roma+Italy" target="_blank" rel="noopener" class="font-bold text-navy underline">Map ↗</a>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- CONFIRMED TICKET CARD: LEG 2 ITALO TRAIN 8922 -->
-      <div class="bg-[#9B1B30] text-white rounded-2xl p-4 shadow-md border border-rose-900 space-y-3">
-        <div class="flex items-start justify-between gap-2">
+      <!-- Master Itinerary Header & Controls -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 px-2 py-0.5 rounded-full">
-              ✓ CONFIRMED TICKET • LEG 2
-            </span>
-            <h3 class="font-serif text-lg font-bold text-white mt-1">Italo Train 8922</h3>
-            <p class="text-xs text-rose-100 font-medium">Roma Termini (Rome) ➔ Venezia S.Lucia (Venice)</p>
+            <h2 class="font-serif font-bold text-lg text-navy">Family Master Itinerary</h2>
+            <p class="text-[11px] text-slate-500">Holiday-optimized • Tap any item to edit or text</p>
           </div>
-          <div class="text-right shrink-0">
-            <span class="text-[10px] uppercase tracking-wider text-rose-200 block">Ticket Code</span>
-            <button onclick="copyPnrCode('LGBISW')" class="mt-0.5 inline-flex items-center gap-1.5 bg-white text-[#9B1B30] hover:bg-rose-50 active:scale-95 px-3 py-1.5 rounded-xl text-sm font-extrabold shadow transition">
-              <span>LGBISW</span>
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-black/20 rounded-xl p-3 border border-white/10">
-          <div>
-            <span class="text-[10px] text-rose-200 block">Date & Time</span>
-            <strong>Fri Jan 1 • 17:51–21:55</strong>
-          </div>
-          <div>
-            <span class="text-[10px] text-rose-200 block">Class / Fare</span>
-            <strong>Ambience Smart · Economy</strong>
-          </div>
-          <div>
-            <span class="text-[10px] text-rose-200 block">Passengers</span>
-            <strong>6 Seats Reserved</strong>
-          </div>
-          <div>
-            <span class="text-[10px] text-rose-200 block">Total Paid</span>
-            <strong class="text-amber-300">€404.40 (€67.40/ea)</strong>
-          </div>
-        </div>
-        <p class="text-[11px] text-rose-100 leading-relaxed">
-          <strong>Breakdown:</strong> Outward €389.40 + Seat fee €15.00. Gives you a comfortable <strong>2h 51m buffer</strong> after landing at FCO (15:00), arriving in Venice at 21:55 (~14–15 min walk to Palazzo Dei Guardiani).
-        </p>
-        <div class="flex flex-wrap gap-2">
-          <a href="https://italoinviaggio.italotreno.com/en/" target="_blank" class="flex-1 py-2 px-3 bg-white text-[#9B1B30] hover:bg-rose-50 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow">
-            <i data-lucide="radio" class="w-3.5 h-3.5"></i> Live Train Status (Italo)
-          </a>
-          <button onclick="copyPnrCode('LGBISW')" class="py-2 px-3 bg-black/25 hover:bg-black/35 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code
+          <button onclick="openItineraryModal()" class="bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0">
+            + Add
           </button>
         </div>
+
+        <!-- Day Filter Pills -->
+        <div id="day-filter-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Itinerary List -->
+        <div id="itinerary-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHECKLIST & DOCS VAULT ==================== -->
+    <section id="tab-checklist" class="tab-panel space-y-4">
+
+      <!-- Vault Header & PIN Controls -->
+      <div class="bg-navy text-white rounded-2xl p-4 shadow-md">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Family Checklist & Travel Docs Vault</p>
+            <h2 class="font-serif text-lg font-bold mt-0.5">Tasks, Passports & Tickets</h2>
+            <p class="text-[11px] text-slate-300 mt-0.5">Open items stay <span class="text-red-300 font-bold">RED</span> until checked off (<span class="text-emerald-300 font-bold">GREEN</span>). Attach passport photos or PDFs offline.</p>
+          </div>
+          <button onclick="openPinModal()" id="vault-pin-btn" class="bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold px-2.5 py-1.5 rounded-xl shrink-0">
+            🔓 PIN Off
+          </button>
+        </div>
+
+        <!-- Summary Counters -->
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <div class="bg-red-500/20 border border-red-400/30 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-red-200 uppercase font-bold">Open (Red)</p>
+            <p id="stat-open" class="text-lg font-extrabold text-white">0</p>
+          </div>
+          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-emerald-200 uppercase font-bold">Done (Green)</p>
+            <p id="stat-done" class="text-lg font-extrabold text-white">0</p>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-slate-200 uppercase font-bold">Docs Saved</p>
+            <p id="stat-files" class="text-lg font-extrabold text-white">0</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button onclick="openChecklistModal()" class="flex-1 bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow">
+            + Add Item / Upload Doc
+          </button>
+          <button onclick="exportVaultBackup()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/15">
+            ⬇ Backup
+          </button>
+          <label class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/15 cursor-pointer">
+            ⬆ Restore
+            <input type="file" accept=".json" onchange="importVaultBackup(event)" class="hidden" />
+          </label>
+        </div>
       </div>
 
-      <!-- Train Safety & Station Smarts -->
-<!-- ... existing code ... -->
-          <div class="flex items-center justify-between p-2.5 bg-emerald-50/80 rounded-xl border border-emerald-200 gap-2">
-            <div>
-              <p class="font-bold text-slate-900 flex items-center gap-1.5">
-                2. Roma Termini ➔ Venezia S. Lucia (Jan 1)
-                <span class="text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">PAID</span>
-              </p>
-              <p class="text-[11px] text-emerald-900">Confirmed: Italo 8922 (17:51–21:55) • Code: <strong>LGBISW</strong> • €404.40 total</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <span class="text-slate-400">€</span>
-              <input type="number" step="0.01" id="leg2Price" value="67.40" oninput="calcRailBudget()" class="w-16 p-1 text-right font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg">
-            </div>
+      <!-- Filter Bar -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="setChecklistFilter('all')" data-cl-filter="all" class="cl-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-navy text-white shrink-0">All</button>
+        <button onclick="setChecklistFilter('open')" data-cl-filter="open" class="cl-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-red-700 border border-red-200 shrink-0">🔴 Open Only</button>
+        <button onclick="setChecklistFilter('done')" data-cl-filter="done" class="cl-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 shrink-0">🟢 Done</button>
+        <button onclick="setChecklistFilter('docs')" data-cl-filter="docs" class="cl-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">📎 Has Files</button>
+      </div>
+
+      <!-- Checklist Cards -->
+      <div id="checklist-items" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: MAPS ==================== -->
+    <section id="tab-maps" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif font-bold text-lg text-navy">Interactive City Maps</h2>
+            <p class="text-[11px] text-slate-500">Tap any pin for 1-tap Apple or Google navigation</p>
           </div>
-<!-- ... existing code ... -->
-      { id: "i3", day: "Jan 1", time: "12:55", title: "Air France AF1504: CDG ➔ Rome FCO (Lands 15:00)", notes: "2h 05m flight into Terminal 1. Collect bags and board Leonardo Express to Roma Termini (2h 51m buffer before Italo 8922).", url: "https://www.flightaware.com/live/flight/AFR1504", done: false },
-      { id: "i4", day: "Jan 1", time: "17:51", title: "CONFIRMED: Italo Train 8922 (Roma Termini ➔ Venezia S. Lucia)", notes: "PNR: LGBISW • Departs 17:51, arrives 21:55 (4h 04m) • Ambience Smart, Economy • 6 seats reserved • €404.40 paid.", url: "https://italoinviaggio.italotreno.com/en/", done: false },
-      { id: "i5", day: "Jan 1", time: "22:15", title: "Late Check-in: Palazzo Dei Guardiani (Venice)", notes: "14–15 min walk (1.1 km) from Venezia S. Lucia to Calle dei Guardiani, 2405 (Dorsoduro). Message host ahead for late self-check-in.", url: "", done: false },
-<!-- ... existing code ... -->
-      { id: "cl2", title: "Message Palazzo Dei Guardiani about Jan 1 ~10:15 PM self check-in", assignee: "Everyone", category: "Bookings & Trains", notes: "Italo Train 8922 arrives at Venezia S. Lucia at 21:55 + 15-min walk.", done: false, files: [], createdAt: 2 },
-      { id: "cl3", title: "Book Rome → Venice High-Speed Train (6 seats)", assignee: "Everyone", category: "Bookings & Trains", notes: "Confirmed: Italo Train 8922 · Code: LGBISW · €404.40 paid (Fri Jan 1, 17:51–21:55).", done: true, files: [], createdAt: 3 },
-      { id: "cl4", title: "Book Vatican Museums tickets for Tue Jan 5 (CLOSED Jan 6)", assignee: "Everyone", category: "Bookings & Trains", notes: "Official site: tickets.museivaticani.va", done: false, files: [], createdAt: 4 },
-<!-- ... existing code ... -->
-    // ==================== INDEXEDDB STORAGE ENGINE ====================
-    const DB_NAME = 'ItaliaFamigliaDB_v3';
-    const STORE_NAME = 'app_data';
-<!-- ... existing code ... -->
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 2300);
+        </div>
+
+        <!-- City Switcher -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="focusMapCity('venice')" id="map-btn-venice" class="map-city-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Venice</button>
+          <button onclick="focusMapCity('florence')" id="map-btn-florence" class="map-city-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Florence</button>
+          <button onclick="focusMapCity('rome')" id="map-btn-rome" class="map-city-btn py-2 rounded-xl text-xs font-bold bg-navy text-white">Rome</button>
+        </div>
+
+        <div id="leaflet-map"></div>
+
+        <!-- Quick Nav List for Selected City -->
+        <div id="map-places-list" class="space-y-2 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRAINS ==================== -->
+    <section id="tab-trains" class="tab-panel space-y-4">
+      <!-- Confirmed Leg 2 Card -->
+      <div class="bg-italo text-white rounded-2xl p-4 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded-full">✓ Confirmed Ticket • Leg 2</span>
+          <button onclick="copyText('LGBISW', 'Copied LGBISW!')" class="bg-white text-italo font-mono font-extrabold text-xs px-2.5 py-1 rounded-lg">PNR: LGBISW 📋</button>
+        </div>
+        <h2 class="font-serif text-lg font-bold mt-2">Italo Train 8922</h2>
+        <p class="text-xs text-rose-100">Roma Termini (Rome) → Venezia S. Lucia (Venice)</p>
+        <div class="mt-3 space-y-1 text-xs bg-black/20 rounded-xl p-3">
+          <p><strong>Date & Time:</strong> Fri, Jan 1, 2027 • 17:51 – 21:55 (4h 04m)</p>
+          <p><strong>Class / Fare:</strong> Ambience Smart · Economy</p>
+          <p><strong>Passengers:</strong> 6 Seats Reserved</p>
+          <p><strong>Total Paid:</strong> €404.40 (€67.40/ea — Outward €389.40 + Seat fee €15.00)</p>
+        </div>
+        <p class="text-[11px] text-rose-100 mt-2.5">
+          Comfortable 2h 51m buffer after landing at FCO (15:00). Arrives Venice 21:55 (~14–15 min walk to Palazzo Dei Guardiani).
+        </p>
+        <div class="flex gap-2 mt-3">
+          <a href="https://italoinviaggio.italotreno.com/en/" target="_blank" rel="noopener" class="flex-1 text-center bg-white text-italo font-bold text-xs py-2 rounded-xl">Live Train Status ↗</a>
+          <a href="https://www.italotreno.com/en" target="_blank" rel="noopener" class="flex-1 text-center bg-white/15 text-white font-bold text-xs py-2 rounded-xl border border-white/25">Italo Website ↗</a>
+        </div>
+      </div>
+
+      <!-- All 4 Rail Legs -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif font-bold text-base text-navy">All 4 Rail Legs (6 Travelers)</h2>
+          <div class="flex gap-2 text-[11px] font-bold text-navy underline">
+            <a href="https://www.trenitalia.com/en.html" target="_blank" rel="noopener">Trenitalia</a>
+            <a href="https://www.italotreno.com/en" target="_blank" rel="noopener">Italo</a>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="flex justify-between font-bold text-navy">
+              <span>1. Rome FCO Airport → Roma Termini (Jan 1)</span>
+              <span class="text-amber-700">€14/ea</span>
+            </div>
+            <p class="text-slate-600 mt-1">Leonardo Express non-stop every 15–30 min (32 min). Buy at FCO station machines or Trenitalia app after landing (~15:45–16:08).</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-emerald-300 bg-emerald-50">
+            <div class="flex justify-between font-bold text-emerald-900">
+              <span>2. Roma Termini → Venezia S. Lucia (Jan 1)</span>
+              <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full">PAID • €404.40</span>
+            </div>
+            <p class="text-emerald-800 mt-1">Confirmed Italo 8922 (17:51–21:55) • Code <strong>LGBISW</strong> • 6 seats reserved.</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="flex justify-between font-bold text-navy">
+              <span>3. Venezia S. Lucia → Firenze S.M.N. (Jan 2)</span>
+              <span class="text-amber-700">~2h 15m</span>
+            </div>
+            <p class="text-slate-600 mt-1">High-speed Frecciarossa or Italo. Recommended departure ~14:30–16:00 so you get a full morning in Venice and arrive Florence before dark.</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="flex justify-between font-bold text-navy">
+              <span>4. Firenze S.M.N. → Roma Termini (Jan 4)</span>
+              <span class="text-amber-700">~1h 35m</span>
+            </div>
+            <p class="text-slate-600 mt-1">Check out of Aparto by 11:00 AM → take ~11:30–12:00 train → arrive Termini ~1:30 PM → 2 stops on Metro A to Manzoni for 2:00 PM check-in at Via Tasso, 40.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Traveler Rail Budget Calculator -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="font-serif font-bold text-base text-navy">6-Traveler Rail Budget Estimator</h3>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <label class="block">
+            <span class="text-slate-600 font-semibold">Leg 1: Leonardo Exp (€/ea)</span>
+            <input id="rail-leg1" type="number" step="0.1" value="14" oninput="calcRailBudget()" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+          </label>
+          <label class="block">
+            <span class="text-emerald-700 font-semibold">Leg 2: Italo 8922 PAID (€/ea)</span>
+            <input id="rail-leg2" type="number" step="0.1" value="67.40" oninput="calcRailBudget()" class="mt-1 w-full rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 font-bold text-emerald-900" />
+          </label>
+          <label class="block">
+            <span class="text-slate-600 font-semibold">Leg 3: Venice → Flor (€/ea)</span>
+            <input id="rail-leg3" type="number" step="0.1" value="35" oninput="calcRailBudget()" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+          </label>
+          <label class="block">
+            <span class="text-slate-600 font-semibold">Leg 4: Flor → Rome (€/ea)</span>
+            <input id="rail-leg4" type="number" step="0.1" value="30" oninput="calcRailBudget()" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+          </label>
+        </div>
+        <div class="bg-navy text-white rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-300">Total for 6 Travelers</p>
+            <p id="rail-total-eur" class="text-lg font-extrabold">€878.40</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-wider text-amber-300">Approx USD (~1.08)</p>
+            <p id="rail-total-usd" class="text-lg font-extrabold text-amber-300">$948.67</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Train Safety Tips -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2 text-xs text-amber-950">
+        <h3 class="font-bold text-sm">🛡️ Italian Train Rules & Safety</h3>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>Track (Binario) appears 10–15 min before departure:</strong> Watch the big departure boards for <strong>8922</strong> (Venezia S. Lucia).</li>
+          <li><strong>High-speed tickets (Italo / Frecciarossa)</strong> do NOT need paper stamping—just show your QR code or PNR (`LGBISW`).</li>
+          <li><strong>Regional / Leonardo Express paper tickets</strong> MUST be stamped in the green/yellow validation machines before boarding (or check-in digitally in the app).</li>
+          <li><strong>Termini Gate Security:</strong> Allow 15 min to pass the ticket barrier at Roma Termini. Ignore anyone offering to "help" with your luggage or ticket machine.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GUIDE & TICKETS ==================== -->
+    <section id="tab-guide" class="tab-panel space-y-4">
+      <!-- Official Attraction Ticket Links -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-serif font-bold text-lg text-navy">Official Attraction Tickets</h2>
+          <p class="text-[11px] text-slate-500">Always book direct to avoid 2x–3x reseller markups</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-navy">Vatican Museums & Sistine Chapel</p>
+              <p class="text-slate-600 mt-0.5">Book for <strong>Tue, Jan 5</strong> (CLOSED Wed Jan 6 for Epiphany). ~€20 + €5 online fee.</p>
+            </div>
+            <a href="https://tickets.museivaticani.va/" target="_blank" rel="noopener" class="bg-navy text-white font-bold px-3 py-2 rounded-xl shrink-0">Book ↗</a>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-navy">Colosseum, Forum & Palatine Hill</p>
+              <p class="text-slate-600 mt-0.5">15-min walk from Via Tasso, 40! Tickets release 30 days ahead (~€18).</p>
+            </div>
+            <a href="https://ticketing.colosseo.it/en/" target="_blank" rel="noopener" class="bg-navy text-white font-bold px-3 py-2 rounded-xl shrink-0">Book ↗</a>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-navy">Uffizi Gallery & Accademia (Florence)</p>
+              <p class="text-slate-600 mt-0.5"><strong>Sun Jan 3 is Free First Sunday</strong> (no online booking—line up by 7:45 AM!). Both are closed Mon Jan 4.</p>
+            </div>
+            <a href="https://www.uffizi.it/en/tickets" target="_blank" rel="noopener" class="bg-navy text-white font-bold px-3 py-2 rounded-xl shrink-0">Info ↗</a>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-navy">Pantheon (Rome)</p>
+              <p class="text-slate-600 mt-0.5">€5 entry (free under 18). Book via Musei Italiani portal.</p>
+            </div>
+            <a href="https://portale.museiitaliani.it/" target="_blank" rel="noopener" class="bg-navy text-white font-bold px-3 py-2 rounded-xl shrink-0">Book ↗</a>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-navy">Venice Gondola Ride (Fixed Official Rate)</p>
+              <p class="text-slate-600 mt-0.5">Official city rate: <strong>€90/boat</strong> daytime (30 min), €110 evening. Max 5 per gondola (your group of 6 will need 2 boats or split).</p>
+            </div>
+            <span class="bg-amber-100 text-amber-900 font-bold px-2.5 py-1.5 rounded-xl shrink-0">Walk-up</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Esquilino / Via Tasso 40 Local Dining Picks -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="font-serif font-bold text-base text-navy">🍝 Near Your Rome Stay (Via Tasso, 40)</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-cream border border-amber-200/70">
+            <div class="flex justify-between font-bold text-navy">
+              <span>Trattoria Vecchia Roma</span>
+              <span class="text-emerald-700">6-min walk</span>
+            </div>
+            <p class="text-slate-600 mt-0.5">Famous for <em>Bucatini all'Amatriciana</em> flambeed inside a giant pecorino wheel. Reserve ahead for 6!</p>
+          </div>
+          <div class="p-3 rounded-xl bg-cream border border-amber-200/70">
+            <div class="flex justify-between font-bold text-navy">
+              <span>Gelateria Fassi (Palazzo del Freddo)</span>
+              <span class="text-emerald-700">5-min walk</span>
+            </div>
+            <p class="text-slate-600 mt-0.5">Historic 1880 gelateria on Via Principe Eugenio—massive portions, authentic flavors, zero tourist markup.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-cream border border-amber-200/70">
+            <div class="flex justify-between font-bold text-navy">
+              <span>Mercato Esquilino & Carrefour Express</span>
+              <span class="text-emerald-700">4–6 min walk</span>
+            </div>
+            <p class="text-slate-600 mt-0.5">Grab water, breakfast pastries, fruit, and snacks for the apartment right near Piazza Vittorio Emanuele II.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scam & Pickpocket Alerts -->
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2 text-xs text-red-950">
+        <h3 class="font-bold text-sm text-red-900">🚨 Common Tourist Scams to Skip</h3>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>Friendship bracelets / roses:</strong> Never take anything handed to you near the Colosseum or Spanish Steps—just say "No, grazie" and keep walking.</li>
+          <li><strong>Metro & Termini pickpockets:</strong> Wear crossbody bags in front on Metro Line A (especially boarding at Termini, Barberini, and Ottaviano).</li>
+          <li><strong>"Skip-the-line" street hawkers:</strong> Ignore people in vests outside the Vatican or Colosseum claiming tickets are sold out.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: WEATHER & HOLIDAYS ==================== -->
+    <section id="tab-weather" class="tab-panel space-y-4">
+      <!-- Live Forecasts -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif font-bold text-lg text-navy">Live Italy Weather</h2>
+            <p class="text-[11px] text-slate-500">Live Open-Meteo 5-day forecasts (Venice, Florence, Rome)</p>
+          </div>
+          <button onclick="loadWeather()" class="text-xs font-bold text-navy bg-slate-100 px-2.5 py-1.5 rounded-lg">↻ Refresh</button>
+        </div>
+        <div id="weather-cards" class="space-y-2.5">
+          <p class="text-xs text-slate-500">Loading live forecasts...</p>
+        </div>
+      </div>
+
+      <!-- Critical Holiday Closures Matrix -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200 space-y-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-800 px-2 py-0.5 rounded-full">Critical Planning</span>
+          <h2 class="font-serif font-bold text-lg text-navy mt-1">Holiday Hours & Closures Matrix</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-2">Date</th>
+                <th class="py-2 pr-2">Holiday / Rule</th>
+                <th class="py-2">Impact & Strategy</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="py-2.5 pr-2 font-bold text-navy whitespace-nowrap">Fri, Jan 1</td>
+                <td class="py-2.5 pr-2 font-semibold text-red-700">Capodanno (New Year's)</td>
+                <td class="py-2.5 text-slate-700">Many shops & small restaurants closed; reduced public transit. High-speed trains (Italo 8922) run normally. Message Venice host for ~10:15 PM check-in.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-2 font-bold text-navy whitespace-nowrap">Sun, Jan 3</td>
+                <td class="py-2.5 pr-2 font-semibold text-amber-700">Free First Sunday</td>
+                <td class="py-2.5 text-slate-700">Uffizi & Accademia are <strong>FREE</strong> (no advance booking). Massive lines—arrive by 7:45 AM or enjoy Duomo/Ponte Vecchio/Piazzale Michelangelo.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-2 font-bold text-navy whitespace-nowrap">Mon, Jan 4</td>
+                <td class="py-2.5 pr-2 font-semibold text-amber-700">Monday Closures</td>
+                <td class="py-2.5 text-slate-700">Uffizi & Accademia are CLOSED Mondays. Ideal travel day: train Florence → Rome, check into Via Tasso 40 at 2 PM, walk to Colosseum exterior & Trevi.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-2 font-bold text-navy whitespace-nowrap">Tue, Jan 5</td>
+                <td class="py-2.5 pr-2 font-semibold text-emerald-700">Vatican Day</td>
+                <td class="py-2.5 text-slate-700"><strong>Best day for Vatican Museums & Sistine Chapel</strong> (open normal hours). Take Metro A from Manzoni → Ottaviano (~20 min).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-2 font-bold text-navy whitespace-nowrap">Wed, Jan 6</td>
+                <td class="py-2.5 pr-2 font-semibold text-red-700">Epiphany (La Befana)</td>
+                <td class="py-2.5 text-slate-700"><strong>Vatican Museums CLOSED.</strong> Papal Angelus at St. Peter's Square (noon) & festive parades/markets in Piazza Navona. Colosseum & Pantheon open!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Winter Packing Checklist -->
+      <div class="bg-navy text-white rounded-2xl p-4 space-y-2 text-xs">
+        <h3 class="font-serif font-bold text-base">🧥 January Italy Packing Essentials</h3>
+        <div class="grid grid-cols-2 gap-1.5 text-slate-200">
+          <span>• Waterproof walking shoes</span>
+          <span>• Warm coat & scarf (35–55°F)</span>
+          <span>• Compact travel umbrella</span>
+          <span>• Type C / L EU power adapters</span>
+          <span>• Portable power banks</span>
+          <span>• Crossbody anti-theft bag</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: PRICES & CURRENCY ==================== -->
+    <section id="tab-prices" class="tab-panel space-y-4">
+      <!-- Currency Converter -->
+      <div class="bg-navy text-white rounded-2xl p-4 shadow-md space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Currency Converter</p>
+            <h2 class="font-serif text-lg font-bold">EUR € ↔ USD $</h2>
+          </div>
+          <span id="fx-rate-badge" class="text-[11px] bg-white/10 px-2.5 py-1 rounded-full border border-white/15">1 EUR ≈ $1.08</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-300 font-semibold">Euros (€)</label>
+            <input id="conv-eur" type="number" step="0.5" value="20" oninput="convertFromEur()" class="mt-1 w-full rounded-xl bg-white text-navy font-extrabold text-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-300 font-semibold">US Dollars ($)</label>
+            <input id="conv-usd" type="number" step="0.5" value="21.60" oninput="convertFromUsd()" class="mt-1 w-full rounded-xl bg-white text-navy font-extrabold text-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setEurQuick(5)" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-2.5 py-1 rounded-lg">€5</button>
+          <button onclick="setEurQuick(15)" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-2.5 py-1 rounded-lg">€15</button>
+          <button onclick="setEurQuick(50)" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-2.5 py-1 rounded-lg">€50</button>
+          <button onclick="setEurQuick(100)" class="bg-white/15 hover:bg-white/25 text-xs font-bold px-2.5 py-1 rounded-lg">€100</button>
+          <button onclick="setEurQuick(404.40)" class="bg-amber-600/80 hover:bg-amber-600 text-xs font-bold px-2.5 py-1 rounded-lg">€404.40</button>
+        </div>
+      </div>
+
+      <!-- Local Price Benchmarks -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5 text-xs">
+        <h3 class="font-serif font-bold text-base text-navy">💶 Local Italian Price Benchmarks</h3>
+        <div class="divide-y divide-slate-100">
+          <div class="py-2 flex justify-between"><span>Espresso at the bar (standing)</span><strong class="text-navy">€1.20 – €1.60</strong></div>
+          <div class="py-2 flex justify-between"><span>Cappuccino + Cornetto breakfast</span><strong class="text-navy">€3.50 – €5.00</strong></div>
+          <div class="py-2 flex justify-between"><span>Gelato (2 scoops, authentic)</span><strong class="text-navy">€3.00 – €4.50</strong></div>
+          <div class="py-2 flex justify-between"><span>Sit-down Pasta or Pizza</span><strong class="text-navy">€12 – €18</strong></div>
+          <div class="py-2 flex justify-between"><span>Coperto (table cover charge)</span><strong class="text-navy">€2 – €3 / person</strong></div>
+          <div class="py-2 flex justify-between"><span>Rome Metro / Bus single ticket (100 min)</span><strong class="text-navy">€1.50 (Tap card!)</strong></div>
+          <div class="py-2 flex justify-between"><span>Venice Vaporetto single ride</span><strong class="text-navy">€9.50 (24h: €25)</strong></div>
+          <div class="py-2 flex justify-between"><span>Rome FCO official white taxi (fixed to center)</span><strong class="text-navy">€55 (1–4 pax)</strong></div>
+        </div>
+        <p class="text-[11px] text-slate-500 pt-1">
+          <strong>Tipping & Cards:</strong> Contactless Apple Pay works almost everywhere. Tipping is not expected—rounding up €1–€2 for great sit-down service is plenty. Always choose <strong>EUR</strong> (never USD) on card terminals to avoid bad conversion rates!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 7-TAB BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-navy text-slate-300 border-t border-white/10 shadow-2xl nav-safe-pb">
+    <div class="max-w-2xl mx-auto grid grid-cols-7 text-center pt-1.5">
+      <button onclick="switchTab('itinerary')" data-nav="itinerary" class="nav-btn flex flex-col items-center justify-center py-1 text-amber-400">
+        <span class="text-base leading-none">🗓️</span>
+        <span class="text-[9px] font-bold mt-1">Itinerary</span>
+      </button>
+      <button onclick="switchTab('checklist')" data-nav="checklist" class="nav-btn relative flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">✅</span>
+        <span id="nav-open-badge" class="hidden absolute top-0 right-1.5 bg-red-600 text-white text-[9px] font-extrabold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        <span class="text-[9px] font-semibold mt-1">Checklist</span>
+      </button>
+      <button onclick="switchTab('maps')" data-nav="maps" class="nav-btn flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">🗺️</span>
+        <span class="text-[9px] font-semibold mt-1">Maps</span>
+      </button>
+      <button onclick="switchTab('trains')" data-nav="trains" class="nav-btn flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">🚄</span>
+        <span class="text-[9px] font-semibold mt-1">Trains</span>
+      </button>
+      <button onclick="switchTab('guide')" data-nav="guide" class="nav-btn flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">🧭</span>
+        <span class="text-[9px] font-semibold mt-1">Guide</span>
+      </button>
+      <button onclick="switchTab('weather')" data-nav="weather" class="nav-btn flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">⛅</span>
+        <span class="text-[9px] font-semibold mt-1">Weather</span>
+      </button>
+      <button onclick="switchTab('prices')" data-nav="prices" class="nav-btn flex flex-col items-center justify-center py-1">
+        <span class="text-base leading-none">💶</span>
+        <span class="text-[9px] font-semibold mt-1">Prices</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add/Edit Itinerary Modal -->
+  <div id="itinerary-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="itin-modal-title" class="font-serif font-bold text-lg text-navy">Add Activity</h3>
+        <button onclick="closeItineraryModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <input type="hidden" id="itin-edit-id" />
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <label class="block">
+          <span class="font-semibold text-slate-700">Day</span>
+          <select id="itin-day" class="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2">
+            <option>Dec 31</option><option>Jan 1</option><option>Jan 2</option><option>Jan 3</option>
+            <option>Jan 4</option><option>Jan 5</option><option>Jan 6</option><option>Jan 7</option><option>Jan 8</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="font-semibold text-slate-700">Time</span>
+          <input id="itin-time" type="text" placeholder="e.g. 14:00" class="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+        </label>
+      </div>
+      <label class="block text-xs">
+        <span class="font-semibold text-slate-700">Title</span>
+        <input id="itin-title" type="text" placeholder="Activity or booking title" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+      </label>
+      <label class="block text-xs">
+        <span class="font-semibold text-slate-700">Notes / Confirmation #</span>
+        <textarea id="itin-notes" rows="3" placeholder="Address, ticket code, tips..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+      </label>
+      <label class="block text-xs">
+        <span class="font-semibold text-slate-700">Optional Link (URL)</span>
+        <input id="itin-url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveItineraryItem()" class="flex-1 bg-navy text-white font-bold text-xs py-2.5 rounded-xl">Save Activity</button>
+        <button id="itin-delete-btn" onclick="deleteItineraryItem()" class="hidden bg-red-100 text-red-700 font-bold text-xs px-4 py-2.5 rounded-xl">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Checklist / Upload Doc Modal -->
+  <div id="checklist-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif font-bold text-lg text-navy">Add Checklist Item / Doc</h3>
+        <button onclick="closeChecklistModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <label class="block text-xs">
+        <span class="font-semibold text-slate-700">Item Title *</span>
+        <input id="cl-title" type="text" placeholder="e.g. Ruben Passport Copy or Vatican Tickets" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
+      </label>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <label class="block">
+          <span class="font-semibold text-slate-700">Assigned To</span>
+          <input id="cl-assignee" type="text" value="Everyone" placeholder="Ruben, Melissa..." class="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+        </label>
+        <label class="block">
+          <span class="font-semibold text-slate-700">Category</span>
+          <select id="cl-category" class="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2">
+            <option>Passports & Docs</option>
+            <option>Bookings & Trains</option>
+            <option>Packing</option>
+            <option>Family Tasks</option>
+          </select>
+        </label>
+      </div>
+      <label class="block text-xs">
+        <span class="font-semibold text-slate-700">Notes</span>
+        <textarea id="cl-notes" rows="2" placeholder="Confirmation code, instructions..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+      </label>
+      <div class="p-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs">
+        <label class="block cursor-pointer text-center">
+          <span class="font-bold text-navy block">📎 Attach Photos, PDFs, or DOC files</span>
+          <span class="text-[11px] text-slate-500">Images auto-compress for fast offline vault storage</span>
+          <input id="cl-files" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" class="mt-2 block w-full text-xs text-slate-600" />
+        </label>
+      </div>
+      <button onclick="saveChecklistItem()" id="cl-save-btn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2.5 rounded-xl shadow">
+        Save to Checklist & Vault
+      </button>
+    </div>
+  </div>
+
+  <!-- Vault PIN Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl text-center">
+      <h3 id="pin-modal-title" class="font-serif font-bold text-lg text-navy">Vault PIN Lock</h3>
+      <p id="pin-modal-desc" class="text-xs text-slate-600">Set an optional 4-digit PIN to protect passport photos & attached documents.</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-36 mx-auto text-center tracking-[0.5em] text-2xl font-bold rounded-xl border border-slate-300 py-2" />
+      <div class="flex gap-2">
+        <button onclick="submitPinAction()" class="flex-1 bg-navy text-white font-bold text-xs py-2.5 rounded-xl">Confirm</button>
+        <button onclick="closePinModal()" class="bg-slate-100 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-xl">Cancel</button>
+      </div>
+      <button id="pin-remove-btn" onclick="removeVaultPin()" class="hidden text-[11px] font-semibold text-red-600 underline">Disable PIN Lock</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Lightbox -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-2xl flex items-center justify-between text-white mb-2">
+      <span id="lightbox-name" class="text-xs font-semibold truncate"></span>
+      <div class="flex gap-2">
+        <a id="lightbox-download" download class="bg-white/15 px-3 py-1.5 rounded-lg text-xs font-bold">⬇ Save</a>
+        <button onclick="closeLightbox()" class="bg-white/15 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Close</button>
+      </div>
+    </div>
+    <img id="lightbox-img" src="" alt="Document preview" class="max-h-[80vh] max-w-full rounded-xl object-contain" />
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    // ---------- DEFAULT DATA ----------
+    const DEFAULT_ITINERARY = [
+      { id: "i1", day: "Dec 31", time: "21:05", title: "Delta DL098: Cincinnati (CVG) → Paris (CDG)", notes: "A330-900NEO (8h 10m). Arrive Terminal 2E at 11:15 (+1). Checked bags tag all the way through to Rome FCO.", url: "https://www.flightaware.com/live/flight/DAL98", done: false },
+      { id: "i2", day: "Jan 1", time: "11:15", title: "Paris CDG Transfer (Term 2E → 2F) + Passport Control", notes: "1h 40m layover. Clear EU Schengen immigration at CDG so you skip immigration in Rome.", url: "", done: false },
+      { id: "i3", day: "Jan 1", time: "12:55", title: "Air France AF1504: Paris CDG → Rome FCO (Lands 15:00)", notes: "2h 05m flight. Collect bags at FCO and take Leonardo Express (~32 min, €14/ea) to Roma Termini.", url: "https://www.flightaware.com/live/flight/AFR1504", done: false },
+      { id: "i4", day: "Jan 1", time: "17:51", title: "CONFIRMED: Italo Train 8922 (Roma Termini → Venezia S. Lucia)", notes: "PNR: LGBISW • Departs 17:51, arrives 21:55 (4h 04m) • Ambience Smart, Economy • 6 seats reserved • €404.40 paid.", url: "https://italoinviaggio.italotreno.com/en/", done: false },
+      { id: "i5", day: "Jan 1", time: "22:15", title: "Late Check-in: Palazzo Dei Guardiani (Venice)", notes: "14–15 min walk (1.1 km) from Venezia S. Lucia to Calle dei Guardiani, 2405 (Dorsoduro). Message host ahead for late self check-in.", url: "https://maps.apple.com/?q=Palazzo+Dei+Guardiani+Venice", done: false },
+      { id: "i6", day: "Jan 2", time: "09:00", title: "Venice Morning: St. Mark's Square, Rialto Bridge & Gondola", notes: "Check out by 11:00 AM (store bags at Palazzo Dei Guardiani or Venezia S. Lucia KiPoint). Official gondola €90/boat.", url: "", done: false },
+      { id: "i7", day: "Jan 2", time: "15:00", title: "High-Speed Train: Venezia S. Lucia → Firenze S.M.N.", notes: "~2h 15m ride. Take Tram T2 or taxis to Aparto Florence Manifattura (Via Tartini 13) for check-in.", url: "https://www.trenitalia.com/en.html", done: false },
+      { id: "i8", day: "Jan 3", time: "08:00", title: "Florence Free First Sunday: Duomo, Ponte Vecchio & Museums", notes: "Uffizi & Accademia are FREE today (no reservations—queue by 7:45 AM if going). Sunset at Piazzale Michelangelo.", url: "https://www.uffizi.it/en/tickets", done: false },
+      { id: "i9", day: "Jan 4", time: "11:30", title: "Train: Florence S.M.N. → Roma Termini (~1h 35m)", notes: "Monday museum closures in Florence make this the ideal travel day. From Termini, ride Metro A 2 stops to Manzoni.", url: "https://www.italotreno.com/en", done: false },
+      { id: "i10", day: "Jan 4", time: "14:00", title: "Check-in: Home in Rome (Via Tasso, 40 — Fabrizio)", notes: "Esquilino/Manzoni neighborhood. 15-min walk to Colosseum! Evening walk to Colosseum exterior, Trevi Fountain & dinner at Trattoria Vecchia Roma.", url: "https://maps.apple.com/?q=Via+Tasso+40+Roma+Italy", done: false },
+      { id: "i11", day: "Jan 5", time: "09:00", title: "Vatican Museums, Sistine Chapel & St. Peter's Basilica", notes: "MUST do today—Vatican Museums are CLOSED Jan 6 for Epiphany! Take Metro Line A direct from Manzoni → Ottaviano.", url: "https://tickets.museivaticani.va/", done: false },
+      { id: "i12", day: "Jan 6", time: "10:00", title: "Epiphany (La Befana): Colosseum, Forum & Piazza Navona", notes: "15-min walk from Via Tasso, 40 to Colosseum. Afternoon Epiphany market & festive parades in Piazza Navona + Pantheon.", url: "https://ticketing.colosseo.it/en/", done: false },
+      { id: "i13", day: "Jan 7", time: "10:00", title: "Rome Finale: Trastevere, Spanish Steps & Gelateria Fassi", notes: "Relaxed family shopping, Borghese Gardens or Trastevere lunch, and farewell dinner near Esquilino.", url: "", done: false },
+      { id: "i14", day: "Jan 8", time: "11:00", title: "Checkout Via Tasso, 40 & Depart Rome FCO for Home", notes: "Checkout by 11:00 AM. Pre-book a 6-passenger van transfer to FCO or take Leonardo Express from Roma Termini.", url: "", done: false }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: "cl1", title: "Upload Paper/Photo Copies of All 6 Passports", assignee: "Everyone", category: "Passports & Docs", notes: "Keep photo copies in this offline vault in case a physical passport is lost.", done: false, files: [], createdAt: 1 },
+      { id: "cl2", title: "Message Palazzo Dei Guardiani about Jan 1 ~10:15 PM Arrival", assignee: "Ruben", category: "Bookings & Trains", notes: "Italo Train 8922 arrives Venezia S. Lucia at 21:55 + 15-min walk.", done: false, files: [], createdAt: 2 },
+      { id: "cl3", title: "Book Rome → Venice High-Speed Train (6 seats)", assignee: "Everyone", category: "Bookings & Trains", notes: "Confirmed: Italo Train 8922 • Code: LGBISW • €404.40 paid (Fri Jan 1, 17:51–21:55).", done: true, files: [], createdAt: 3 },
+      { id: "cl4", title: "Book Vatican Museums Tickets for Tue, Jan 5", assignee: "Everyone", category: "Bookings & Trains", notes: "Official site: tickets.museivaticani.va (CLOSED Wed Jan 6 for Epiphany).", done: false, files: [], createdAt: 4 },
+      { id: "cl5", title: "Book Colosseum & Roman Forum Tickets (6 pax)", assignee: "Everyone", category: "Bookings & Trains", notes: "Official site: ticketing.colosseo.it/en/ — opens 30 days prior.", done: false, files: [], createdAt: 5 },
+      { id: "cl6", title: "Book Venice → Florence (Jan 2) & Florence → Rome (Jan 4) Trains", assignee: "Ruben", category: "Bookings & Trains", notes: "Italo or Frecciarossa for 6 travelers.", done: false, files: [], createdAt: 6 },
+      { id: "cl7", title: "Reserve Trattoria Vecchia Roma for 6 (Near Via Tasso, 40)", assignee: "Melissa", category: "Family Tasks", notes: "6-minute walk from Rome Airbnb—books up fast for groups of 6.", done: false, files: [], createdAt: 7 },
+      { id: "cl8", title: "Pack EU Type C/L Power Adapters & Portable Chargers", assignee: "Everyone", category: "Packing", notes: "Bring at least 3–4 adapters for the family.", done: false, files: [], createdAt: 8 }
+    ];
+
+    const CITY_MAPS = {
+      venice: {
+        center: [45.4355, 12.3260],
+        zoom: 14,
+        places: [
+          { name: "Palazzo Dei Guardiani (Your Stay)", type: "Stay", lat: 45.4316, lng: 12.3204, note: "Calle dei Guardiani, 2405 • 14-min walk from station" },
+          { name: "Venezia Santa Lucia Station", type: "Train", lat: 45.4411, lng: 12.3210, note: "Italo 8922 arrives Fri Jan 1 at 21:55" },
+          { name: "Rialto Bridge", type: "Sight", lat: 45.4380, lng: 12.3359, note: "Iconic Grand Canal bridge & markets" },
+          { name: "St. Mark's Square & Basilica", type: "Sight", lat: 45.4342, lng: 12.3385, note: "Heart of Venice & Doge's Palace" }
+        ]
+      },
+      florence: {
+        center: [43.7765, 11.2460],
+        zoom: 13,
+        places: [
+          { name: "Aparto Florence Manifattura (Your Stay)", type: "Stay", lat: 43.7848, lng: 11.2275, note: "Via Tartini 13 • Jan 2–4 (2 Nights)" },
+          { name: "Firenze Santa Maria Novella Station", type: "Train", lat: 43.7764, lng: 11.2478, note: "High-speed rail hub" },
+          { name: "Florence Duomo (Cathedral)", type: "Sight", lat: 43.7731, lng: 11.2560, note: "Brunelleschi's Dome & Baptistery" },
+          { name: "Uffizi Gallery & Ponte Vecchio", type: "Sight", lat: 43.7678, lng: 11.2553, note: "Free First Sunday Jan 3 (Closed Mon Jan 4)" },
+          { name: "Piazzale Michelangelo", type: "Sight", lat: 43.7629, lng: 11.2651, note: "Best panoramic sunset view of Florence" }
+        ]
+      },
+      rome: {
+        center: [41.8940, 12.5015],
+        zoom: 14,
+        places: [
+          { name: "Home in Rome — Via Tasso, 40 (Your Stay)", type: "Stay", lat: 41.8906, lng: 12.5059, note: "Hosted by Fabrizio • Jan 4–8 • Next to Manzoni Metro A" },
+          { name: "Manzoni Metro Station (Line A)", type: "Transit", lat: 41.8903, lng: 12.5067, note: "2 stops to Termini • Direct to Ottaviano (Vatican)" },
+          { name: "Colosseum & Roman Forum", type: "Sight", lat: 41.8902, lng: 12.4922, note: "15-min walk straight down Via Labicana from Via Tasso, 40!" },
+          { name: "Trattoria Vecchia Roma", type: "Food", lat: 41.8944, lng: 12.5023, note: "6-min walk • Famous pecorino-wheel Amatriciana" },
+          { name: "Gelateria Fassi (1880)", type: "Food", lat: 41.8938, lng: 12.5071, note: "5-min walk • Historic Roman gelateria" },
+          { name: "Roma Termini Station", type: "Train", lat: 41.9009, lng: 12.5020, note: "Leonardo Express, Italo 8922 & Florence trains" },
+          { name: "Vatican Museums & St. Peter's", type: "Sight", lat: 41.9065, lng: 12.4536, note: "Visit Tue Jan 5 (Closed Wed Jan 6) • Metro A to Ottaviano" }
+        ]
+      }
+    };
+
+    // ---------- INDEXEDDB STORAGE ENGINE ----------
+    const DB_NAME = "ItaliaFamigliaVaultDB";
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e);
+      });
     }
 
-    function copyPnrCode(code) {
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(`Copied Ticket Code: ${code}`);
+    function dbGet(key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction("kv", "readonly");
+        const req = tx.objectStore("kv").get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      });
     }
-<!-- ... existing code ... -->
+
+    function dbSet(key, val) {
+      return new Promise((resolve) => {
+        if (!db) return resolve();
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    // ---------- APP STATE ----------
+    let itinerary = [];
+    let checklist = [];
+    let selectedDay = "All";
+    let checklistFilter = "all";
+    let vaultPin = localStorage.getItem("italia_vault_pin") || "";
+    let vaultUnlocked = !vaultPin;
+    let pendingFileOpen = null;
+    let fxRate = 1.08;
+    let mapInstance = null;
+    let mapMarkers = [];
+    let activeMapCity = "rome";
+
+    // ---------- INIT ----------
+    async function initApp() {
+      await openDB();
+      const savedItin = await dbGet("itinerary");
+      const savedCl = await dbGet("checklist");
+      itinerary = Array.isArray(savedItin) && savedItin.length ? savedItin : JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      checklist = Array.isArray(savedCl) && savedCl.length ? savedCl : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+
+      renderDayFilters();
+      renderItinerary();
+      renderChecklist();
+      updatePinButtonUI();
+      calcRailBudget();
+      loadWeather();
+      loadFxRate();
+    }
+
+    // ---------- TOAST & HELPERS ----------
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 2400);
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard?.writeText(text).then(() => showToast(label || "Copied!")).catch(() => showToast(text));
+    }
+
+    function toggleSection(bodyId, chevId) {
+      const el = document.getElementById(bodyId);
+      const ch = document.getElementById(chevId);
+      el.classList.toggle("hidden");
+      ch.textContent = el.classList.contains("hidden") ? "▼" : "▲";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    // ---------- TAB SWITCHING ----------
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabName)?.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isCurrent = btn.dataset.nav === tabName;
+        btn.classList.toggle("text-amber-400", isCurrent);
+        btn.classList.toggle("font-bold", isCurrent);
+      });
+
+      if (tabName === "maps") {
+        setTimeout(() => {
+          initLeafletIfNeeded();
+          focusMapCity(activeMapCity);
+        }, 60);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ---------- ITINERARY ----------
+    const DAYS = ["All", "Dec 31", "Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5", "Jan 6", "Jan 7", "Jan 8"];
+
+    function renderDayFilters() {
+      const bar = document.getElementById("day-filter-bar");
+      bar.innerHTML = DAYS.map(d => `
+        <button onclick="selectDay('${d}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${selectedDay === d ? 'bg-navy text-white' : 'bg-slate-100 text-slate-700'}">
+          ${d}
+        </button>
+      `).join("");
+    }
+
+    function selectDay(day) {
+      selectedDay = day;
+      renderDayFilters();
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById("itinerary-list");
+      const items = selectedDay === "All" ? itinerary : itinerary.filter(i => i.day === selectedDay);
+
+      if (!items.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No activities for ${selectedDay} yet. Tap <strong>+ Add</strong> to create one.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="rounded-xl border ${item.done ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-slate-50/70'} p-3 transition">
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItinDone('${item.id}')" class="mt-1 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold bg-navy text-white px-2 py-0.5 rounded-md">${escapeHtml(item.day)}</span>
+                ${item.time ? `<span class="text-[11px] font-bold text-amber-700">${escapeHtml(item.time)}</span>` : ""}
+              </div>
+              <p class="text-xs font-bold mt-1 ${item.done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(item.title)}</p>
+              ${item.notes ? `<p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.notes)}</p>` : ""}
+              <div class="flex items-center gap-3 mt-2 text-[11px] font-semibold">
+                ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="text-navy underline">Open Link ↗</a>` : ""}
+                <button onclick="openItineraryModal('${item.id}')" class="text-slate-500 hover:text-navy">✏️ Edit</button>
+                <button onclick="shareSingleItemSMS('${item.id}')" class="text-amber-700 hover:text-amber-900">💬 Text</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function toggleItinDone(id) {
+      const it = itinerary.find(x => x.id === id);
+      if (it) {
+        it.done = !it.done;
+        await dbSet("itinerary", itinerary);
+        renderItinerary();
+      }
+    }
+
+    function openItineraryModal(editId = null) {
+      const modal = document.getElementById("itinerary-modal");
+      const delBtn = document.getElementById("itin-delete-btn");
+      if (editId) {
+        const it = itinerary.find(x => x.id === editId);
+        if (!it) return;
+        document.getElementById("itin-modal-title").textContent = "Edit Activity";
+        document.getElementById("itin-edit-id").value = it.id;
+        document.getElementById("itin-day").value = it.day;
+        document.getElementById("itin-time").value = it.time || "";
+        document.getElementById("itin-title").value = it.title || "";
+        document.getElementById("itin-notes").value = it.notes || "";
+        document.getElementById("itin-url").value = it.url || "";
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("itin-modal-title").textContent = "Add Activity";
+        document.getElementById("itin-edit-id").value = "";
+        document.getElementById("itin-day").value = selectedDay === "All" ? "Jan 4" : selectedDay;
+        document.getElementById("itin-time").value = "";
+        document.getElementById("itin-title").value = "";
+        document.getElementById("itin-notes").value = "";
+        document.getElementById("itin-url").value = "";
+        delBtn.classList.add("hidden");
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeItineraryModal() {
+      document.getElementById("itinerary-modal").classList.add("hidden");
+    }
+
+    async function saveItineraryItem() {
+      const id = document.getElementById("itin-edit-id").value;
+      const title = document.getElementById("itin-title").value.trim();
+      if (!title) return showToast("Please enter a title");
+
+      const data = {
+        id: id || ("i_" + Date.now()),
+        day: document.getElementById("itin-day").value,
+        time: document.getElementById("itin-time").value.trim(),
+        title,
+        notes: document.getElementById("itin-notes").value.trim(),
+        url: document.getElementById("itin-url").value.trim(),
+        done: false
+      };
+
+      if (id) {
+        const idx = itinerary.findIndex(x => x.id === id);
+        if (idx > -1) {
+          data.done = itinerary[idx].done;
+          itinerary[idx] = data;
+        }
+      } else {
+        itinerary.push(data);
+      }
+
+      await dbSet("itinerary", itinerary);
+      closeItineraryModal();
+      renderItinerary();
+      showToast("Itinerary saved!");
+    }
+
+    async function deleteItineraryItem() {
+      const id = document.getElementById("itin-edit-id").value;
+      itinerary = itinerary.filter(x => x.id !== id);
+      await dbSet("itinerary", itinerary);
+      closeItineraryModal();
+      renderItinerary();
+      showToast("Activity deleted");
+    }
+
+    function shareSingleItemSMS(id) {
+      const it = itinerary.find(x => x.id === id);
+      if (!it) return;
+      const body = `🇮🇹 Italia Famiglia Update:\n${it.day} ${it.time ? '@ ' + it.time : ''} — ${it.title}\n${it.notes || ''}`.trim();
+      window.location.href = `sms:&body=${encodeURIComponent(body)}`;
+    }
+
+    function shareTripSMS() {
+      const openCount = checklist.filter(c => !c.done).length;
+      const body = `🇮🇹 Italia Famiglia App (Dec 31 – Jan 8):\n• Flights: Delta DL098 / AF1504\n• Train: Italo 8922 (LGBISW) Jan 1 17:51\n• Rome Stay: Via Tasso, 40 (Fabrizio)\n• Checklist: ${openCount} open items left\nLink: https://italiafamigliatravelapp.vercel.app`;
+      window.location.href = `sms:&body=${encodeURIComponent(body)}`;
+    }
+
+    // ---------- CHECKLIST & DOCS VAULT ----------
+    function setChecklistFilter(f) {
+      checklistFilter = f;
+      document.querySelectorAll(".cl-filter-btn").forEach(btn => {
+        const active = btn.dataset.clFilter === f;
+        btn.classList.toggle("bg-navy", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-white", !active);
+      });
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const openCount = checklist.filter(c => !c.done).length;
+      const doneCount = checklist.filter(c => c.done).length;
+      const fileCount = checklist.reduce((sum, c) => sum + (c.files ? c.files.length : 0), 0);
+
+      document.getElementById("stat-open").textContent = openCount;
+      document.getElementById("stat-done").textContent = doneCount;
+      document.getElementById("stat-files").textContent = fileCount;
+
+      const badge = document.getElementById("nav-open-badge");
+      if (openCount > 0) {
+        badge.textContent = openCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      let list = [...checklist];
+      if (checklistFilter === "open") list = list.filter(c => !c.done);
+      if (checklistFilter === "done") list = list.filter(c => c.done);
+      if (checklistFilter === "docs") list = list.filter(c => c.files && c.files.length > 0);
+
+      // Sort open (red) first, then done (green)
+      list.sort((a, b) => Number(a.done) - Number(b.done));
+
+      const container = document.getElementById("checklist-items");
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">No items in this view.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const cardStyle = item.done
+          ? "background-color:#ECFDF5; border-color:#16A34A;"
+          : "background-color:#FEF2F2; border-color:#DC2626;";
+        const badgeHtml = item.done
+          ? `<span class="bg-green-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">DONE</span>`
+          : `<span class="bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">OPEN</span>`;
+
+        const filesHtml = (item.files && item.files.length)
+          ? `<div class="mt-2.5 flex flex-wrap gap-2">
+              ${item.files.map((f, idx) => `
+                <button onclick="requestOpenFile('${item.id}', ${idx})" class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-navy shadow-2xs active:scale-95 transition">
+                  <span>${vaultPin && !vaultUnlocked ? '🔒' : (f.type.startsWith('image/') ? '🖼️' : '📄')}</span>
+                  <span class="max-w-[140px] truncate">${escapeHtml(f.name)}</span>
+                </button>
+              `).join("")}
+            </div>`
+          : "";
+
+        return `
+          <div style="${cardStyle}" class="rounded-2xl border-2 p-3.5 shadow-2xs transition">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistDone('${item.id}')" class="mt-1 w-5 h-5 accent-green-600 rounded cursor-pointer shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${badgeHtml}
+                    <span class="text-[10px] font-bold bg-white/80 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">${escapeHtml(item.category)}</span>
+                    <span class="text-[10px] font-semibold text-slate-600">👤 ${escapeHtml(item.assignee || 'Everyone')}</span>
+                  </div>
+                  <button onclick="deleteChecklistItem('${item.id}')" class="text-slate-400 hover:text-red-700 text-xs font-bold px-1">✕</button>
+                </div>
+                <p class="text-sm font-bold mt-1.5 ${item.done ? 'line-through text-emerald-950' : 'text-red-950'}">${escapeHtml(item.title)}</p>
+                ${item.notes ? `<p class="text-xs text-slate-700 mt-0.5 leading-relaxed">${escapeHtml(item.notes)}</p>` : ""}
+                ${filesHtml}
+                <div class="mt-2.5 flex items-center gap-3">
+                  <label class="text-[11px] font-bold text-navy underline cursor-pointer">
+                    + Attach Photo / PDF
+                    <input type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" onchange="attachFilesToExisting('${item.id}', event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleChecklistDone(id) {
+      const item = checklist.find(c => c.id === id);
+      if (item) {
+        item.done = !item.done;
+        await dbSet("checklist", checklist);
+        renderChecklist();
+      }
+    }
+
+    async function deleteChecklistItem(id) {
+      if (!confirm("Remove this checklist item and any attached files?")) return;
+      checklist = checklist.filter(c => c.id !== id);
+      await dbSet("checklist", checklist);
+      renderChecklist();
+      showToast("Item removed");
+    }
+
+    function openChecklistModal() {
+      document.getElementById("cl-title").value = "";
+      document.getElementById("cl-assignee").value = "Everyone";
+      document.getElementById("cl-notes").value = "";
+      document.getElementById("cl-files").value = "";
+      document.getElementById("checklist-modal").classList.remove("hidden");
+    }
+
+    function closeChecklistModal() {
+      document.getElementById("checklist-modal").classList.add("hidden");
+    }
+
+    function processFile(file) {
+      return new Promise((resolve) => {
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const maxDim = 1400;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              canvas.width = w; canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+              resolve({ name: file.name, type: "image/jpeg", dataUrl });
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve({ name: file.name, type: file.type || "application/octet-stream", dataUrl: e.target.result });
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    async function saveChecklistItem() {
+      const title = document.getElementById("cl-title").value.trim();
+      if (!title) return showToast("Please enter an item title");
+
+      const btn = document.getElementById("cl-save-btn");
+      btn.textContent = "Saving...";
+      btn.disabled = true;
+
+      const fileInput = document.getElementById("cl-files");
+      const processedFiles = [];
+      for (const f of Array.from(fileInput.files || [])) {
+        processedFiles.push(await processFile(f));
+      }
+
+      checklist.unshift({
+        id: "cl_" + Date.now(),
+        title,
+        assignee: document.getElementById("cl-assignee").value.trim() || "Everyone",
+        category: document.getElementById("cl-category").value,
+        notes: document.getElementById("cl-notes").value.trim(),
+        done: false,
+        files: processedFiles,
+        createdAt: Date.now()
+      });
+
+      await dbSet("checklist", checklist);
+      btn.textContent = "Save to Checklist & Vault";
+      btn.disabled = false;
+      closeChecklistModal();
+      renderChecklist();
+      showToast("Saved to Checklist!");
+    }
+
+    async function attachFilesToExisting(id, event) {
+      const item = checklist.find(c => c.id === id);
+      if (!item) return;
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      showToast("Compressing & saving...");
+      if (!item.files) item.files = [];
+      for (const f of files) {
+        item.files.push(await processFile(f));
+      }
+      await dbSet("checklist", checklist);
+      renderChecklist();
+      showToast(`Attached ${files.length} file(s)!`);
+    }
+
+    // ---------- VAULT PIN & FILE PREVIEW ----------
+    function updatePinButtonUI() {
+      const btn = document.getElementById("vault-pin-btn");
+      if (!vaultPin) {
+        btn.textContent = "🔓 PIN Off";
+      } else if (vaultUnlocked) {
+        btn.textContent = "🔓 Unlocked";
+      } else {
+        btn.textContent = "🔒 Vault Locked";
+      }
+    }
+
+    function openPinModal(mode = "manage") {
+      document.getElementById("pin-input").value = "";
+      const title = document.getElementById("pin-modal-title");
+      const desc = document.getElementById("pin-modal-desc");
+      const removeBtn = document.getElementById("pin-remove-btn");
+
+      if (mode === "unlock") {
+        title.textContent = "Unlock Travel Vault";
+        desc.textContent = "Enter your 4-digit Vault PIN to view attached documents.";
+        removeBtn.classList.add("hidden");
+      } else if (vaultPin) {
+        title.textContent = "Vault PIN Active";
+        desc.textContent = "Enter a new 4-digit PIN to change it, or tap Disable below.";
+        removeBtn.classList.remove("hidden");
+      } else {
+        title.textContent = "Set Vault PIN Lock";
+        desc.textContent = "Create a 4-digit PIN to lock passport photos & uploaded files.";
+        removeBtn.classList.add("hidden");
+      }
+      document.getElementById("pin-modal").dataset.mode = mode;
+      document.getElementById("pin-modal").classList.remove("hidden");
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-modal").classList.add("hidden");
+      pendingFileOpen = null;
+    }
+
+    function submitPinAction() {
+      const val = document.getElementById("pin-input").value.trim();
+      const mode = document.getElementById("pin-modal").dataset.mode;
+      if (!/^\d{4}$/.test(val)) return showToast("Enter exactly 4 digits");
+
+      if (mode === "unlock") {
+        if (val === vaultPin) {
+          vaultUnlocked = true;
+          updatePinButtonUI();
+          renderChecklist();
+          const target = pendingFileOpen;
+          closePinModal();
+          showToast("Vault unlocked!");
+          if (target) openFileNow(target.itemId, target.fileIdx);
+        } else {
+          showToast("Incorrect PIN");
+        }
+      } else {
+        vaultPin = val;
+        localStorage.setItem("italia_vault_pin", val);
+        vaultUnlocked = false;
+        updatePinButtonUI();
+        renderChecklist();
+        closePinModal();
+        showToast("Vault PIN locked!");
+      }
+    }
+
+    function removeVaultPin() {
+      vaultPin = "";
+      vaultUnlocked = true;
+      localStorage.removeItem("italia_vault_pin");
+      updatePinButtonUI();
+      renderChecklist();
+      closePinModal();
+      showToast("Vault PIN disabled");
+    }
+
+    function requestOpenFile(itemId, fileIdx) {
+      if (vaultPin && !vaultUnlocked) {
+        pendingFileOpen = { itemId, fileIdx };
+        openPinModal("unlock");
+        return;
+      }
+      openFileNow(itemId, fileIdx);
+    }
+
+    function openFileNow(itemId, fileIdx) {
+      const item = checklist.find(c => c.id === itemId);
+      const f = item?.files?.[fileIdx];
+      if (!f) return;
+
+      if (f.type.startsWith("image/")) {
+        document.getElementById("lightbox-name").textContent = f.name;
+        document.getElementById("lightbox-img").src = f.dataUrl;
+        const dl = document.getElementById("lightbox-download");
+        dl.href = f.dataUrl;
+        dl.download = f.name;
+        document.getElementById("lightbox").classList.remove("hidden");
+      } else {
+        const a = document.createElement("a");
+        a.href = f.dataUrl;
+        a.download = f.name;
+        a.click();
+        showToast("Opening " + f.name);
+      }
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.add("hidden");
+    }
+
+    // ---------- BACKUP / RESTORE ----------
+    function exportVaultBackup() {
+      const payload = JSON.stringify({ itinerary, checklist, exportedAt: new Date().toISOString() });
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "italia-famiglia-backup.json";
+      a.click();
+      showToast("Backup downloaded!");
+    }
+
+    function importVaultBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.itinerary)) {
+            itinerary = parsed.itinerary;
+            await dbSet("itinerary", itinerary);
+          }
+          if (Array.isArray(parsed.checklist)) {
+            checklist = parsed.checklist;
+            await dbSet("checklist", checklist);
+          }
+          renderItinerary();
+          renderChecklist();
+          showToast("Backup restored!");
+        } catch {
+          showToast("Invalid backup file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------- LEAFLET MAPS ----------
+    function initLeafletIfNeeded() {
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+        return;
+      }
+      mapInstance = L.map("leaflet-map").setView(CITY_MAPS.rome.center, CITY_MAPS.rome.zoom);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapInstance);
+    }
+
+    function focusMapCity(cityKey) {
+      activeMapCity = cityKey;
+      ["venice", "florence", "rome"].forEach(c => {
+        const btn = document.getElementById("map-btn-" + c);
+        const active = c === cityKey;
+        btn.classList.toggle("bg-navy", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-slate-100", !active);
+        btn.classList.toggle("text-slate-700", !active);
+      });
+
+      const city = CITY_MAPS[cityKey];
+      if (mapInstance) {
+        mapInstance.setView(city.center, city.zoom);
+        mapMarkers.forEach(m => mapInstance.removeLayer(m));
+        mapMarkers = [];
+        city.places.forEach(p => {
+          const appleUrl = `https://maps.apple.com/?q=${encodeURIComponent(p.name)}&ll=${p.lat},${p.lng}`;
+          const googleUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+          const marker = L.marker([p.lat, p.lng]).addTo(mapInstance).bindPopup(`
+            <div style="font-family:Inter,sans-serif;font-size:12px;">
+              <strong>${escapeHtml(p.name)}</strong><br/>
+              <span style="color:#475569;">${escapeHtml(p.note)}</span><br/>
+              <div style="margin-top:6px;display:flex;gap:8px;">
+                <a href="${appleUrl}" target="_blank" style="font-weight:700;color:#0F1E3A;">Apple Maps ↗</a>
+                <a href="${googleUrl}" target="_blank" style="font-weight:700;color:#D97706;">Google Maps ↗</a>
+              </div>
+            </div>
+          `);
+          mapMarkers.push(marker);
+        });
+      }
+
+      const listEl = document.getElementById("map-places-list");
+      listEl.innerHTML = city.places.map(p => {
+        const appleUrl = `https://maps.apple.com/?q=${encodeURIComponent(p.name)}&ll=${p.lat},${p.lng}`;
+        const googleUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-amber-700">${escapeHtml(p.type)}</span>
+              <p class="font-bold text-navy truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-slate-600">${escapeHtml(p.note)}</p>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0 text-[11px] font-bold">
+              <a href="${appleUrl}" target="_blank" rel="noopener" class="bg-navy text-white px-2.5 py-1 rounded-lg text-center">Apple ↗</a>
+              <a href="${googleUrl}" target="_blank" rel="noopener" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg text-center">Google ↗</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ---------- RAIL BUDGET ----------
     function calcRailBudget() {
-      const sum = ['leg1Price', 'leg2Price', 'leg3Price', 'leg4Price'].reduce((acc, id) => acc + (parseFloat(document.getElementById(id).value) || 0), 0);
-      const total = sum * 6;
-      document.getElementById('railPerPerson').textContent = `€${sum.toFixed(2)} / person`;
-      document.getElementById('railTotalEur').textContent = `€${total.toFixed(2)}`;
-      document.getElementById('railTotalUsd').textContent = `≈ $${Math.round(total * 1.08).toLocaleString()} USD`;
+      const l1 = parseFloat(document.getElementById("rail-leg1").value) || 0;
+      const l2 = parseFloat(document.getElementById("rail-leg2").value) || 0;
+      const l3 = parseFloat(document.getElementById("rail-leg3").value) || 0;
+      const l4 = parseFloat(document.getElementById("rail-leg4").value) || 0;
+      const totalEur = (l1 + l2 + l3 + l4) * 6;
+      document.getElementById("rail-total-eur").textContent = "€" + totalEur.toFixed(2);
+      document.getElementById("rail-total-usd").textContent = "$" + (totalEur * fxRate).toFixed(2);
     }
-<!-- ... existing code ... -->
+
+    // ---------- LIVE WEATHER (OPEN-METEO) ----------
+    const WEATHER_CITIES = [
+      { name: "Venice", dates: "Jan 1–2", lat: 45.4408, lng: 12.3155 },
+      { name: "Florence", dates: "Jan 2–4", lat: 43.7696, lng: 11.2558 },
+      { name: "Rome", dates: "Jan 4–8", lat: 41.9028, lng: 12.4964 }
+    ];
+
+    function wmoEmoji(code) {
+      if (code === 0) return "☀️";
+      if (code <= 3) return "⛅";
+      if (code <= 48) return "🌫️";
+      if (code <= 67) return "🌧️";
+      if (code <= 77) return "❄️";
+      return "🌦️";
+    }
+
+    async function loadWeather() {
+      const box = document.getElementById("weather-cards");
+      try {
+        const results = await Promise.all(WEATHER_CITIES.map(async c => {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=Europe%2FRome&forecast_days=5`;
+          const res = await fetch(url);
+          const data = await res.json();
+          return { ...c, data };
+        }));
+
+        const romeCurr = Math.round(results[2].data.current.temperature_2m);
+        document.getElementById("header-rome-temp").textContent = `Rome ${romeCurr}°F`;
+
+        box.innerHTML = results.map(r => {
+          const curr = Math.round(r.data.current.temperature_2m);
+          const icon = wmoEmoji(r.data.current.weather_code);
+          const days = r.data.daily.time.map((t, i) => {
+            const dName = new Date(t + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" });
+            return `
+              <div class="bg-slate-50 rounded-lg p-1.5 text-center border border-slate-100">
+                <p class="text-[10px] font-bold text-slate-500">${dName}</p>
+                <p class="text-sm my-0.5">${wmoEmoji(r.data.daily.weather_code[i])}</p>
+                <p class="text-[10px] font-bold text-navy">${Math.round(r.data.daily.temperature_2m_max[i])}°</p>
+                <p class="text-[10px] text-slate-400">${Math.round(r.data.daily.temperature_2m_min[i])}°</p>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="rounded-xl border border-slate-200 p-3">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <span class="font-bold text-sm text-navy">${r.name}</span>
+                  <span class="text-[11px] text-slate-500 ml-1">(${r.dates})</span>
+                </div>
+                <span class="text-sm font-extrabold text-navy">${icon} ${curr}°F</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">${days}</div>
+            </div>
+          `;
+        }).join("");
+      } catch {
+        box.innerHTML = `<p class="text-xs text-slate-500">Live weather unavailable offline. Typical Jan temps: Venice 36–46°F, Florence 38–50°F, Rome 42–55°F.</p>`;
+      }
+    }
+
+    // ---------- CURRENCY CONVERTER ----------
+    async function loadFxRate() {
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/EUR");
+        const data = await res.json();
+        if (data?.rates?.USD) {
+          fxRate = data.rates.USD;
+          document.getElementById("fx-rate-badge").textContent = `1 EUR = $${fxRate.toFixed(2)}`;
+          convertFromEur();
+          calcRailBudget();
+        }
+      } catch { /* fallback 1.08 */ }
+    }
+
+    function convertFromEur() {
+      const eur = parseFloat(document.getElementById("conv-eur").value) || 0;
+      document.getElementById("conv-usd").value = (eur * fxRate).toFixed(2);
+    }
+
+    function convertFromUsd() {
+      const usd = parseFloat(document.getElementById("conv-usd").value) || 0;
+      document.getElementById("conv-eur").value = (usd / fxRate).toFixed(2);
+    }
+
+    function setEurQuick(val) {
+      document.getElementById("conv-eur").value = val;
+      convertFromEur();
+    }
+
+    // Start app
+    initApp();
+  </script>
+</body>
+</html>
