@@ -183,10 +183,13 @@
           </div>
 
           <!-- Overnight Layover Note -->
-          <div class="bg-sky-500/15 border border-sky-400/30 rounded-xl p-3">
+          <div class="bg-sky-500/15 border border-sky-400/30 rounded-xl p-3 space-y-1.5">
             <p class="text-xs font-bold text-sky-300">🌙 13h 50m Overnight Layover at Paris CDG</p>
-            <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
-              Confirmation: <strong>YFGDRQ</strong> (Trip #201-809-366-27). Confirm at Rome FCO check-in whether bags check through overnight to CVG or must be claimed at CDG. Depart from <strong>CDG Terminal 2E</strong> Saturday morning.
+            <p class="text-[11px] text-slate-200 leading-relaxed">
+              Confirmation: <strong>YFGDRQ</strong> (Trip #201-809-366-27). Confirm at Rome FCO check-in whether bags check through overnight to CVG. No customs leaving CDG Fri night (Schengen arrival).
+            </p>
+            <p class="text-[11px] text-amber-200 leading-relaxed">
+              <strong>🗼 Sat Morning Eiffel Tower Run:</strong> Leave CDG at <strong>7:15 AM</strong> (official taxi flat rate €56 Right Bank/Trocadéro + €11 for pax 5–6 = ~€67) → photos &amp; café → head back at <strong>9:15 AM</strong> to hit <strong>Terminal 2E by 10:00 AM</strong> for exit passport control.
             </p>
           </div>
         </div>
@@ -968,6 +971,9 @@
       { id: "i13", day: "Jan 7", time: "10:00", title: "Rome Finale: Trastevere, Spanish Steps & Gelateria Fassi", notes: "Relaxed family shopping, Borghese Gardens or Trastevere lunch, and farewell dinner near Esquilino.", url: "", done: false },
       { id: "i14", day: "Jan 8", time: "11:00", title: "Checkout Via Tasso, 40 (Store Bags & Final Rome Afternoon)", notes: "Checkout by 11:00 AM. Leave for Rome FCO by ~17:30 (6-pax van or Leonardo Express from Termini) for 20:45 flight.", url: "", done: false },
       { id: "i15", day: "Jan 8", time: "20:45", title: "CONFIRMED: Air France AF1405 (Rome FCO → Paris CDG)", notes: "PNR: YFGDRQ • Airbus A318 (2h 15m) • Arrives CDG 23:00 • 13h 50m overnight layover at Paris CDG.", url: "https://www.flightaware.com/live/flight/AFR1405", done: false },
+      { id: "i15a", day: "Jan 9", time: "07:15", title: "Paris Layover Run: Taxi Van CDG → Place du Trocadéro (Eiffel Tower)", notes: "Official taxi flat rate: €56 Right Bank (Trocadéro) or €65 Left Bank + €5.50/person from 5th pax (~€67–€76 total, ~45 min). Store carry-ons at hotel bell desk or Bagages du Monde (Term 2, Level 4 opposite Sheraton, open 7 AM–9 PM).", url: "https://maps.apple.com/?q=Place+du+Trocadero+Paris+France", done: false },
+      { id: "i15b", day: "Jan 9", time: "08:05", title: "Eiffel Tower Sunrise Photos & Parisian Café (8:05–9:10 AM)", notes: "Sunrise is ~8:40 AM! Best family photo angle at Place du Trocadéro, walk down toward the Eiffel Tower, and grab croissants & espresso nearby. Leave by 9:15 AM sharp.", url: "https://maps.apple.com/?q=Eiffel+Tower+Paris+France", done: false },
+      { id: "i15c", day: "Jan 9", time: "09:15", title: "Taxi Van Back to Paris CDG Terminal 2E (Arrive ~10:00 AM)", notes: "Allow ~45 min back to Terminal 2E. Clear Security + EU Schengen Exit Passport Control before boarding AF8700.", url: "", done: false },
       { id: "i16", day: "Jan 9", time: "12:50", title: "CONFIRMED: AF8700 / Delta (Paris CDG Term 2E → Cincinnati CVG)", notes: "PNR: YFGDRQ • Airbus A330-900NEO (9h 20m) • Operated by Delta Air Lines • Lands CVG 16:10 EST.", url: "https://www.flightaware.com/live/flight/AFR8700", done: false }
     ];
 
@@ -1075,7 +1081,17 @@
       await openDB();
       const savedItin = await dbGet("itinerary");
       const savedCl = await dbGet("checklist");
-      itinerary = Array.isArray(savedItin) && savedItin.length ? savedItin : JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      if (Array.isArray(savedItin) && savedItin.length) {
+        itinerary = savedItin;
+        const existingIds = new Set(itinerary.map(x => x.id));
+        const missingNew = DEFAULT_ITINERARY.filter(d => ["i15", "i15a", "i15b", "i15c", "i16"].includes(d.id) && !existingIds.has(d.id));
+        if (missingNew.length) {
+          itinerary.push(...JSON.parse(JSON.stringify(missingNew)));
+          await dbSet("itinerary", itinerary);
+        }
+      } else {
+        itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      }
       checklist = Array.isArray(savedCl) && savedCl.length ? savedCl : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
 
       renderDayFilters();
