@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Italia Famiglia" />
-  <title>Italia Famiglia • Dec 31, 2026 – Jan 8, 2027</title>
+  <title>Italia Famiglia • Dec 31, 2026 – Jan 9, 2027</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -69,7 +69,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-serif font-bold text-base sm:text-lg leading-tight truncate">Italia Famiglia</h1>
-          <p class="text-[11px] text-slate-300 truncate">Dec 31, 2026 – Jan 8, 2027 • 6 Travelers</p>
+          <p class="text-[11px] text-slate-300 truncate">Dec 31, 2026 – Jan 9, 2027 • 6 Travelers</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -133,6 +133,60 @@
             <p class="text-xs font-bold text-amber-300">⏱️ 1h 40m Transfer at Paris CDG (2E → 2F)</p>
             <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
               <strong>Checked bags transfer through to Rome FCO.</strong> Follow signs to <strong>Terminal 2F</strong> and clear EU Schengen Passport Control at CDG—you skip immigration in Rome and walk straight to baggage claim!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Return Flights Card -->
+      <div class="bg-navy text-white rounded-2xl p-4 shadow-md border border-slate-700/60">
+        <button onclick="toggleSection('return-flights-body', 'return-flights-chevron')" class="w-full flex items-center justify-between text-left gap-2">
+          <div>
+            <p class="text-[10px] font-bold tracking-wider uppercase text-sky-400">Return Flights • Jan 8 – Jan 9</p>
+            <h2 class="font-serif text-lg font-bold mt-0.5">Rome (FCO) → Paris (CDG) → CVG</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span onclick="event.stopPropagation(); copyText('YFGDRQ', 'Flight confirmation YFGDRQ copied!')" class="bg-white/15 hover:bg-white/25 text-white font-mono font-bold text-[11px] px-2 py-1 rounded-lg border border-white/20">
+              YFGDRQ 📋
+            </span>
+            <span id="return-flights-chevron" class="text-slate-300 text-sm transition-transform">▲</span>
+          </div>
+        </button>
+
+        <div id="return-flights-body" class="mt-3 space-y-2.5">
+          <!-- Air France AF1405 -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-300 text-sm">Air France AF1405</span>
+              <span class="text-[11px] text-slate-300">Airbus A318 • 2h 15m</span>
+            </div>
+            <p class="text-xs font-semibold mt-1">Fri Jan 8, 20:45 FCO → Fri Jan 8, 23:00 CDG</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Rome Fiumicino (FCO) → Paris CDG • Economy (L) • 6 Pax</p>
+            <div class="flex gap-3 mt-2 text-[11px] font-semibold text-sky-300">
+              <a href="https://www.flightaware.com/live/flight/AFR1405" target="_blank" rel="noopener" class="underline">FlightAware ↗</a>
+              <a href="https://www.google.com/search?q=Air+France+AF1405+flight+status" target="_blank" rel="noopener" class="underline">Google Status ↗</a>
+            </div>
+          </div>
+
+          <!-- Air France AF8700 (Operated by Delta) -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-300 text-sm">AF8700 (Operated by Delta)</span>
+              <span class="text-[11px] text-slate-300">A330-900NEO • 9h 20m</span>
+            </div>
+            <p class="text-xs font-semibold mt-1">Sat Jan 9, 12:50 CDG → Sat Jan 9, 16:10 CVG</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Paris CDG (Terminal 2E) → Cincinnati/NKY (CVG) • Delta Main (V)</p>
+            <div class="flex gap-3 mt-2 text-[11px] font-semibold text-amber-300">
+              <a href="https://www.flightaware.com/live/flight/AFR8700" target="_blank" rel="noopener" class="underline">FlightAware ↗</a>
+              <a href="https://www.google.com/search?q=AF8700+flight+status" target="_blank" rel="noopener" class="underline">Google Status ↗</a>
+            </div>
+          </div>
+
+          <!-- Overnight Layover Note -->
+          <div class="bg-sky-500/15 border border-sky-400/30 rounded-xl p-3">
+            <p class="text-xs font-bold text-sky-300">🌙 13h 50m Overnight Layover at Paris CDG</p>
+            <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+              Confirmation: <strong>YFGDRQ</strong> (Trip #201-809-366-27). Confirm at Rome FCO check-in whether bags check through overnight to CVG or must be claimed at CDG. Depart from <strong>CDG Terminal 2E</strong> Saturday morning.
             </p>
           </div>
         </div>
@@ -796,7 +850,7 @@
           <span class="font-semibold text-slate-700">Day</span>
           <select id="itin-day" class="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2">
             <option>Dec 31</option><option>Jan 1</option><option>Jan 2</option><option>Jan 3</option>
-            <option>Jan 4</option><option>Jan 5</option><option>Jan 6</option><option>Jan 7</option><option>Jan 8</option>
+            <option>Jan 4</option><option>Jan 5</option><option>Jan 6</option><option>Jan 7</option><option>Jan 8</option><option>Jan 9</option>
           </select>
         </label>
         <label class="block">
@@ -912,7 +966,9 @@
       { id: "i11", day: "Jan 5", time: "09:00", title: "Vatican Museums, Sistine Chapel & St. Peter's Basilica", notes: "MUST do today—Vatican Museums are CLOSED Jan 6 for Epiphany! Take Metro Line A direct from Manzoni → Ottaviano.", url: "https://tickets.museivaticani.va/", done: false },
       { id: "i12", day: "Jan 6", time: "10:00", title: "Epiphany (La Befana): Colosseum, Forum & Piazza Navona", notes: "15-min walk from Via Tasso, 40 to Colosseum. Afternoon Epiphany market & festive parades in Piazza Navona + Pantheon.", url: "https://ticketing.colosseo.it/en/", done: false },
       { id: "i13", day: "Jan 7", time: "10:00", title: "Rome Finale: Trastevere, Spanish Steps & Gelateria Fassi", notes: "Relaxed family shopping, Borghese Gardens or Trastevere lunch, and farewell dinner near Esquilino.", url: "", done: false },
-      { id: "i14", day: "Jan 8", time: "11:00", title: "Checkout Via Tasso, 40 & Depart Rome FCO for Home", notes: "Checkout by 11:00 AM. Pre-book a 6-passenger van transfer to FCO or take Leonardo Express from Roma Termini.", url: "", done: false }
+      { id: "i14", day: "Jan 8", time: "11:00", title: "Checkout Via Tasso, 40 (Store Bags & Final Rome Afternoon)", notes: "Checkout by 11:00 AM. Leave for Rome FCO by ~17:30 (6-pax van or Leonardo Express from Termini) for 20:45 flight.", url: "", done: false },
+      { id: "i15", day: "Jan 8", time: "20:45", title: "CONFIRMED: Air France AF1405 (Rome FCO → Paris CDG)", notes: "PNR: YFGDRQ • Airbus A318 (2h 15m) • Arrives CDG 23:00 • 13h 50m overnight layover at Paris CDG.", url: "https://www.flightaware.com/live/flight/AFR1405", done: false },
+      { id: "i16", day: "Jan 9", time: "12:50", title: "CONFIRMED: AF8700 / Delta (Paris CDG Term 2E → Cincinnati CVG)", notes: "PNR: YFGDRQ • Airbus A330-900NEO (9h 20m) • Operated by Delta Air Lines • Lands CVG 16:10 EST.", url: "https://www.flightaware.com/live/flight/AFR8700", done: false }
     ];
 
     const DEFAULT_CHECKLIST = [
@@ -1076,7 +1132,7 @@
     }
 
     // ---------- ITINERARY ----------
-    const DAYS = ["All", "Dec 31", "Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5", "Jan 6", "Jan 7", "Jan 8"];
+    const DAYS = ["All", "Dec 31", "Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5", "Jan 6", "Jan 7", "Jan 8", "Jan 9"];
 
     function renderDayFilters() {
       const bar = document.getElementById("day-filter-bar");
@@ -1213,7 +1269,7 @@
 
     function shareTripSMS() {
       const openCount = checklist.filter(c => !c.done).length;
-      const body = `🇮🇹 Italia Famiglia App (Dec 31 – Jan 8):\n• Flights: Delta DL098 / AF1504\n• Trains: Italo 8922 (LGBISW) Jan 1 17:51 | Italo 8927 (ULP9UX) Jan 2 18:05\n• Rome Stay: Via Tasso, 40 (Fabrizio)\n• Checklist: ${openCount} open items left\nLink: https://italiafamigliatravelapp.vercel.app`;
+      const body = `🇮🇹 Italia Famiglia App (Dec 31 – Jan 9):\n• Flights: DL098/AF1504 | Return: AF1405/AF8700 (YFGDRQ)\n• Trains: Italo 8922 (LGBISW) Jan 1 17:51 | Italo 8927 (ULP9UX) Jan 2 18:05\n• Rome Stay: Via Tasso, 40 (Fabrizio)\n• Checklist: ${openCount} open items left\nLink: https://italiafamigliatravelapp.vercel.app`;
       window.location.href = `sms:&body=${encodeURIComponent(body)}`;
     }
 
